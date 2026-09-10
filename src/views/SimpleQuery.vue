@@ -154,7 +154,7 @@ const visibleFields = ref([])
 const filters = ref([{ field: undefined, op: 'match', value: '' }])
 
 const page = ref(1)
-const pageSize = ref(20)
+const pageSize = ref(10)
 const total = ref(0)
 const rows = ref([])
 const queried = ref(false)

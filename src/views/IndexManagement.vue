@@ -73,19 +73,38 @@
             {{ record['store.size'] ?? '-' }}
           </template>
           <template v-else-if="column.key === 'action'">
-            <a-popconfirm
-              title="确定删除该索引？此操作不可恢复！"
-              ok-text="删除"
-              cancel-text="取消"
-              ok-type="danger"
-              @confirm="handleDelete(record.index)"
-            >
-              <a-button type="link" danger size="small">删除</a-button>
-            </a-popconfirm>
+            <a-space :size="0">
+              <a-button type="link" size="small" @click="handleViewMapping(record.index)">
+                查看
+              </a-button>
+              <a-popconfirm
+                title="确定删除该索引？此操作不可恢复！"
+                ok-text="删除"
+                cancel-text="取消"
+                ok-type="danger"
+                @confirm="handleDelete(record.index)"
+              >
+                <a-button type="link" danger size="small">删除</a-button>
+              </a-popconfirm>
+            </a-space>
           </template>
         </template>
       </a-table>
     </div>
+
+    <!-- 查看 Mapping 弹窗 -->
+    <a-modal
+      v-model:open="showMapping"
+      :title="`索引 Mapping - ${mappingIndexName}`"
+      :footer="null"
+      width="720px"
+      destroy-on-close
+    >
+      <a-spin :spinning="mappingLoading">
+        <a-empty v-if="!mappingLoading && !mappingContent" description="暂无 Mapping 数据" />
+        <pre v-else class="result-box">{{ mappingContent }}</pre>
+      </a-spin>
+    </a-modal>
 
     <!-- 创建索引弹窗 -->
     <a-modal
@@ -211,6 +230,10 @@ const store = useConfigStore()
 const loading = ref(false)
 const creating = ref(false)
 const showCreate = ref(false)
+const showMapping = ref(false)
+const mappingLoading = ref(false)
+const mappingIndexName = ref('')
+const mappingContent = ref('')
 const indices = ref([])
 const selectedRowKeys = ref([])
 const searchKeyword = ref('')
@@ -239,7 +262,7 @@ const columns = [
   { title: '存储大小', key: 'size', width: 110 },
   { title: '主分片', dataIndex: 'pri', key: 'pri', width: 80 },
   { title: '副本', dataIndex: 'rep', key: 'rep', width: 70 },
-  { title: '操作', key: 'action', width: 90, fixed: 'right' }
+  { title: '操作', key: 'action', width: 130, fixed: 'right' }
 ]
 
 const createForm = reactive({
@@ -352,6 +375,24 @@ async function handleDelete(name) {
     await loadIndices()
   } catch (e) {
     message.error('删除失败: ' + e.message)
+  }
+}
+
+async function handleViewMapping(name) {
+  mappingIndexName.value = name
+  mappingContent.value = ''
+  showMapping.value = true
+  mappingLoading.value = true
+  try {
+    const data = await getMapping(name)
+    // 通常返回 { [indexName]: { mappings: {...} } }
+    const raw = data?.[name]?.mappings ?? data?.[name] ?? data
+    mappingContent.value = JSON.stringify(raw, null, 2)
+  } catch (e) {
+    message.error('获取 Mapping 失败: ' + e.message)
+    mappingContent.value = ''
+  } finally {
+    mappingLoading.value = false
   }
 }
 

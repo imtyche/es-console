@@ -54,7 +54,7 @@
           >
             <a-menu-item key="overview">
               <template #icon><DashboardOutlined /></template>
-              <span>索引概览</span>
+              <span>概览</span>
             </a-menu-item>
             <a-menu-item key="index">
               <template #icon><TableOutlined /></template>
@@ -62,11 +62,15 @@
             </a-menu-item>
             <a-menu-item key="simple">
               <template #icon><SearchOutlined /></template>
-              <span>简单查询</span>
+              <span>数据浏览</span>
             </a-menu-item>
             <a-menu-item key="data">
               <template #icon><FileTextOutlined /></template>
               <span>数据操作</span>
+            </a-menu-item>
+            <a-menu-item key="about">
+              <template #icon><InfoCircleOutlined /></template>
+              <span>关于</span>
             </a-menu-item>
           </a-menu>
         </a-layout-sider>
@@ -91,6 +95,10 @@
             :key="'data-' + (store.activeId || 'none')"
             ref="dataRef"
           />
+          <About
+            v-else-if="currentView === 'about'"
+            @navigate="onNavigate"
+          />
         </a-layout-content>
       </a-layout>
     </a-layout>
@@ -107,7 +115,8 @@ import {
   TableOutlined,
   FileTextOutlined,
   SearchOutlined,
-  DashboardOutlined
+  DashboardOutlined,
+  InfoCircleOutlined
 } from '@ant-design/icons-vue'
 import { theme as antTheme, message } from 'ant-design-vue'
 import { useConfigStore } from './stores/config'
@@ -116,6 +125,7 @@ import IndexOverview from './views/IndexOverview.vue'
 import IndexManagement from './views/IndexManagement.vue'
 import DataOperations from './views/DataOperations.vue'
 import SimpleQuery from './views/SimpleQuery.vue'
+import About from './views/About.vue'
 
 const store = useConfigStore()
 const showConfig = ref(false)
@@ -135,6 +145,11 @@ const antdTheme = computed(() => ({
 }))
 
 function onMenuClick({ key }) {
+  currentView.value = key
+  selectedKeys.value = [key]
+}
+
+function onNavigate(key) {
   currentView.value = key
   selectedKeys.value = [key]
 }
