@@ -68,6 +68,10 @@
               <template #icon><FileTextOutlined /></template>
               <span>数据操作</span>
             </a-menu-item>
+            <a-menu-item key="advanced">
+              <template #icon><ApiOutlined /></template>
+              <span>高级请求</span>
+            </a-menu-item>
             <a-menu-item key="about">
               <template #icon><InfoCircleOutlined /></template>
               <span>关于</span>
@@ -95,6 +99,10 @@
             :key="'data-' + (store.activeId || 'none')"
             ref="dataRef"
           />
+          <AdvancedRequest
+            v-else-if="currentView === 'advanced'"
+            :key="'advanced-' + (store.activeId || 'none')"
+          />
           <About
             v-else-if="currentView === 'about'"
             @navigate="onNavigate"
@@ -116,7 +124,8 @@ import {
   FileTextOutlined,
   SearchOutlined,
   DashboardOutlined,
-  InfoCircleOutlined
+  InfoCircleOutlined,
+  ApiOutlined
 } from '@ant-design/icons-vue'
 import { theme as antTheme, message } from 'ant-design-vue'
 import { useConfigStore } from './stores/config'
@@ -126,6 +135,7 @@ import IndexManagement from './views/IndexManagement.vue'
 import DataOperations from './views/DataOperations.vue'
 import SimpleQuery from './views/SimpleQuery.vue'
 import About from './views/About.vue'
+import AdvancedRequest from './views/AdvancedRequest.vue'
 
 const store = useConfigStore()
 const showConfig = ref(false)

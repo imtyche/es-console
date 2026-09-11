@@ -298,3 +298,86 @@ export function sanitizeSettingsForCreate(settingsObj) {
   return { index: indexSettings }
 }
 
+
+/**
+ * 高级请求：向当前 ES 连接发送原始 HTTP 请求
+ * @param {'GET'|'POST'|'PUT'|'DELETE'|'HEAD'|'PATCH'} method
+ * @param {string} path  相对路径，如 /_cluster/health 或 /my-index/_search
+ * @param {string|object|null} body  请求体（GET/HEAD 可为空）
+ * @returns {Promise<{ status: number, statusText: string, headers: object, data: any, durationMs: number }>}
+ */
+export async function rawRequest(method, path, body = null) {
+  const store = useConfigStore()
+  const config = store.esConfig
+  if (!config || !config.url) {
+    throw new Error('请先配置 Elasticsearch 连接地址')
+  }
+
+  let urlPath = (path || '/').trim()
+  if (!urlPath.startsWith('/')) urlPath = '/' + urlPath
+
+  const base = String(config.url).replace(/\/+$/, '')
+  const fullUrl = base + urlPath
+
+  const m = String(method || 'GET').toUpperCase()
+  // bulk / msearch 使用 ndjson
+  const isNdjson =
+    /_bulk(?:\?|$)/.test(urlPath) ||
+    /_msearch(?:\?|$)/.test(urlPath) ||
+    /_mtermvectors(?:\?|$)/.test(urlPath)
+  const headers = {
+    'Content-Type': isNdjson ? 'application/x-ndjson' : 'application/json'
+  }
+
+  const axiosConfig = {
+    method: m,
+    url: fullUrl,
+    timeout: 60000,
+    headers,
+    // 始终拿到完整响应（含 4xx/5xx body）
+    validateStatus: () => true,
+    transformResponse: [(data) => data]
+  }
+
+  if (config.username || config.password) {
+    axiosConfig.auth = {
+      username: config.username || '',
+      password: config.password || ''
+    }
+  }
+
+  if (body != null && body !== '' && m !== 'GET' && m !== 'HEAD') {
+    if (typeof body === 'string') {
+      axiosConfig.data = body
+      // 保持用户原始文本，不二次序列化
+      axiosConfig.transformRequest = [(d) => d]
+    } else {
+      axiosConfig.data = body
+    }
+  }
+
+  const t0 = performance.now()
+  const res = await axios(axiosConfig)
+  const durationMs = Math.round(performance.now() - t0)
+
+  let data = res.data
+  // 尝试把字符串响应解析为 JSON，失败则原样返回
+  if (typeof data === 'string') {
+    const trimmed = data.trim()
+    if (trimmed) {
+      try {
+        data = JSON.parse(trimmed)
+      } catch {
+        // keep string
+      }
+    }
+  }
+
+  return {
+    status: res.status,
+    statusText: res.statusText || '',
+    headers: res.headers || {},
+    data,
+    durationMs
+  }
+}

@@ -20,7 +20,7 @@
         <div class="page-card">
           <h3 class="section-title">项目简介</h3>
           <p class="desc">
-            ES 操作台是一个<strong>纯前端、单页应用</strong>的 Elasticsearch GUI。
+            ES 操作台是一个<strong>纯前端应用</strong>的 Elasticsearch GUI。
             无需后端服务，所有连接配置保存在浏览器 localStorage 中，打开即可使用。
             适合开发、测试、内网运维场景下快速查看集群状态、管理索引、浏览与操作数据。
           </p>
