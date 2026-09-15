@@ -589,7 +589,7 @@ const presetGroups = [
         method: 'DELETE',
         path: '/_snapshot/my_backup',
         body: ''
-      },,
+      },
       {
         label: '设置副本',
         method: 'PUT',
