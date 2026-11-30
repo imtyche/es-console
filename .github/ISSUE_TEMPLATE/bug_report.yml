@@ -1,0 +1,60 @@
+name: Bug report / 问题反馈
+description: Report something that is not working / 报告功能异常
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug. **Please do not paste real passwords or production cluster URLs.** / 感谢反馈，**请勿粘贴真实密码或生产集群地址**。
+  - type: input
+    id: version
+    attributes:
+      label: App version / 应用版本
+      description: e.g. v1.1.0 (see the "About" page) / 例如 v1.1.0（可在「关于」页查看）
+      placeholder: v1.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode / 模式
+      options:
+        - Real ES connection / 真实 ES 连接
+        - Demo mode (?demo=1) / 演示模式
+    validations:
+      required: true
+  - type: input
+    id: es-version
+    attributes:
+      label: Elasticsearch version / ES 版本
+      placeholder: "8.13.0"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / 发生了什么？
+      description: Clear description of the problem / 请清晰描述问题
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior / 期望行为
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See error ...
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Browser console output / 浏览器控制台输出
+      description: Optional but very helpful / 可选，但很有帮助
+      render: shell

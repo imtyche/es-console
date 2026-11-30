@@ -18,6 +18,7 @@
             />
           </template>
           <a-tag v-else color="warning" class="url-tag">未连接</a-tag>
+          <a-tag v-if="isDemo" color="gold" class="demo-tag">DEMO · Mock Data</a-tag>
         </div>
         <div class="header-right">
           <a-space :size="12">
@@ -129,6 +130,7 @@ import {
 } from '@ant-design/icons-vue'
 import { theme as antTheme, message } from 'ant-design-vue'
 import { useConfigStore } from './stores/config'
+import { isDemoMode } from './api/mock'
 import ConfigModal from './components/ConfigModal.vue'
 import IndexOverview from './views/IndexOverview.vue'
 import IndexManagement from './views/IndexManagement.vue'
@@ -138,6 +140,7 @@ import About from './views/About.vue'
 import AdvancedRequest from './views/AdvancedRequest.vue'
 
 const store = useConfigStore()
+const isDemo = isDemoMode()
 const showConfig = ref(false)
 const collapsed = ref(false)
 const selectedKeys = ref(['overview'])
@@ -242,6 +245,11 @@ watch(
 
 .url-tag {
   margin-left: 4px;
+}
+
+.demo-tag {
+  margin-left: 4px;
+  flex-shrink: 0;
 }
 
 .header-right {

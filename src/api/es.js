@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { useConfigStore } from '../stores/config'
+import { isDemoMode, mockAdapter } from './mock'
 
 function createClient() {
   const store = useConfigStore()
@@ -14,7 +15,9 @@ function createClient() {
     timeout: 30000,
     headers: {
       'Content-Type': 'application/json'
-    }
+    },
+    // Demo mode is fully in-memory — no real ES and no credentials involved.
+    ...(isDemoMode() ? { adapter: mockAdapter } : {})
   })
 
   if (config.username || config.password) {
@@ -336,7 +339,8 @@ export async function rawRequest(method, path, body = null) {
     headers,
     // 始终拿到完整响应（含 4xx/5xx body）
     validateStatus: () => true,
-    transformResponse: [(data) => data]
+    transformResponse: [(data) => data],
+    ...(isDemoMode() ? { adapter: mockAdapter } : {})
   }
 
   if (config.username || config.password) {

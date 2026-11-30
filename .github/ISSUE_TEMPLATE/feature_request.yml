@@ -1,0 +1,35 @@
+name: Feature request / 功能建议
+description: Suggest an idea for ES Console / 提出功能建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve? / 解决什么问题？
+      description: Describe the use case / 请描述使用场景
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution / 期望方案
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / 相关模块
+      options:
+        - Cluster overview / 集群概览
+        - Index management / 索引管理
+        - Query / Data / 查询与数据
+        - Import/Export / 导入导出
+        - Demo / Docs / 演示与文档
+        - Other / 其他
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered / 考虑过的替代方案
