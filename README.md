@@ -11,9 +11,6 @@
 ![Release](https://img.shields.io/badge/release-v1.1.0-blue)
 ![Demo](https://img.shields.io/badge/demo-live-2ea44f)
 
-**Live demo / 在线演示:** <https://es-console-demo.app.workbuddy.host/?sharecode=TVKGPTF4F4>
-> Runs entirely on **mock data** — no real cluster, no login, no credentials. / 完全基于 **Mock 数据** 运行，无需连接真实 ES，无需登录或输入任何凭据。
-
 ---
 
 ## ⚠️ Security notice / 安全须知
